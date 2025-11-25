@@ -1,15 +1,16 @@
-// T013, T016, T017, T018, T022: Nivo scatter plot for activity clustering
+// T013, T016, T017, T018, T022, T031: Nivo scatter plot for activity clustering
 
 'use client';
 
 import { ResponsiveScatterPlot } from '@nivo/scatterplot';
-import type { ActivityCluster } from '../types/github';
+import type { ActivityCluster, Repository } from '../types/github';
 
 interface Props {
   clusters: ActivityCluster[];
+  onRepositoryClick?: (repo: Repository) => void;
 }
 
-export default function ActivityCluster({ clusters }: Props) {
+export default function ActivityCluster({ clusters, onRepositoryClick }: Props) {
   // Transform clusters into Nivo data format
   const data = clusters.map((cluster) => ({
     id: cluster.level,
@@ -23,6 +24,7 @@ export default function ActivityCluster({ clusters }: Props) {
       forks: repo.forks_count,
       url: repo.html_url,
       description: repo.description || 'No description',
+      repository: repo, // Store full repo object for click handler
     })),
   }));
 
@@ -80,6 +82,7 @@ export default function ActivityCluster({ clusters }: Props) {
         ]}
         nodeSize={10}
         tooltip={({ node }) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const data = node.data as any;
           return (
             <div className="bg-white p-3 shadow-lg rounded border border-gray-200 max-w-xs">
@@ -102,11 +105,17 @@ export default function ActivityCluster({ clusters }: Props) {
                   <span className="font-semibold">Last push:</span> {Math.round(data.x)} days ago
                 </div>
               </div>
+              {onRepositoryClick && (
+                <div className="text-xs text-blue-600 mt-2 font-semibold">
+                  Click to view commit timeline
+                </div>
+              )}
               <a
                 href={data.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 hover:text-blue-800 text-xs mt-2 inline-block"
+                onClick={(e) => e.stopPropagation()}
               >
                 View on GitHub →
               </a>
@@ -116,6 +125,13 @@ export default function ActivityCluster({ clusters }: Props) {
         useMesh={true}
         animate={true}
         motionConfig="gentle"
+        onClick={(node) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const data = node.data as any;
+          if (onRepositoryClick && data.repository) {
+            onRepositoryClick(data.repository);
+          }
+        }}
       />
     </div>
   );

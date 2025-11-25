@@ -38,8 +38,41 @@ export interface RateLimitInfo {
   reset: number; // Unix timestamp
 }
 
-export interface CachedData<T = any> {
+export interface CachedData<T = unknown> {
   data: T;
   timestamp: number;
   expiresAt: number;
+}
+
+export interface Commit {
+  sha: string;
+  commit: {
+    author: {
+      name: string;
+      email: string;
+      date: string;
+    };
+    message: string;
+  };
+  html_url: string;
+}
+
+export interface MonthlyCommitData {
+  month: string;
+  commits: number;
+}
+
+export interface Contributor {
+  login: string;
+  id: number;
+  avatar_url: string;
+  contributions: number;
+  html_url: string;
+}
+
+export interface RepositoryContributorData {
+  repositoryName: string;
+  fullName: string;
+  contributorCount: number;
+  topContributors: Contributor[];
 }
